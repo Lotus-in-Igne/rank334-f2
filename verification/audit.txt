@@ -1,5 +1,8 @@
 Verification transcript for the 3 December 2026 source tree
-Git tree for lean/  6c0b17f0423216365f46bf6f43fb9f121f4979f5
+Git tree for lean/ on GitHub  4afd04d3ba4b27016982c67738a915ed3dcb4533
+Git tree for lean/ in the verified local clone  6c0b17f0423216365f46bf6f43fb9f121f4979f5
+The trees differ only in the mode of verify.sh (100644 on GitHub, 100755 locally).
+All file contents match. Check the published tree with git rev-parse HEAD:lean.
 Clean local clone, using the pinned public cubic exports and a prepared Mathlib cache.
 Machine-specific paths omitted. The final theorem statements and axiom output follow the build order.
 
