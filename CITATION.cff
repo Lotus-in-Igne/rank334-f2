@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying manuscript when referring to the rank bound."
+title: "A lower bound of 28 for binary 3 × 3 by 3 × 4 matrix multiplication"
+authors:
+  - family-names: "Sun"
+    given-names: "Wusiyuan"
+    affiliation: "Shanghai University"
+    alias: "Lotus-in-Igne"
+    website: "https://github.com/Lotus-in-Igne"
+type: software
+repository-code: "https://github.com/Lotus-in-Igne/rank334-f2"
+version: "0.1.0"
+preferred-citation:
+  type: unpublished
+  title: "A lower bound of 28 for binary 3 × 3 by 3 × 4 matrix multiplication"
+  authors:
+    - family-names: "Sun"
+      given-names: "Wusiyuan"
+      affiliation: "Shanghai University"
+  year: 2026
+  url: "https://github.com/Lotus-in-Igne/rank334-f2"
+  notes: "3 December 2026. Includes a Lean 4 formalization."
