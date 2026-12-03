@@ -1,0 +1,962 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=27mm,headheight=15pt,headsep=9mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{xcolor}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage{hyperref}
+\definecolor{ink}{RGB}{21,42,62}
+\definecolor{link}{RGB}{8,87,106}
+\newcommand{\authorname}{Wusiyuan Sun}
+\hypersetup{colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link,
+  pdftitle={A lower bound of 28 for binary 3 x 3 by 3 x 4 matrix multiplication},
+  pdfauthor={\authorname},pdfsubject={Bilinear complexity over the two-element field},
+  pdfkeywords={matrix multiplication, tensor rank, finite geometry, Lean 4}}
+\urlstyle{same}
+\makeatletter
+\def\ps@research{%
+  \def\@oddhead{\small\sffamily\color{ink}Binary matrix multiplication\hfill
+    \(\langle 3,3,4\rangle\) over \(\mathbb F_2\)}%
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{\small\sffamily\color{ink}Wusiyuan Sun\hfill\thepage}%
+  \let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{research}
+\setlength\parindent{1.4em}
+\setlength\emergencystretch{1.2em}
+\widowpenalty=9000
+\clubpenalty=9000
+\raggedbottom
+\linespread{1.02}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newtheorem{inputlem}[theorem]{Formal lemma}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Rk}{\mathrm R}
+\newcommand{\trans}{^{\mathsf T}}
+\newcommand{\M}[2]{\mathrm M_{#1,#2}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\code}[1]{{\small\texttt{\detokenize{#1}}}}
+\newcommand{\modulefile}[1]{\code{#1.lean}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{DOI~#1}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\small\sffamily\color{link}3 DECEMBER 2026\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink}A lower bound of 28 for binary\\[3pt]
+  \(3\times3\) by \(3\times4\) matrix multiplication\par}
+  \vspace{3mm}
+  {\large\authorname\par}
+  {\small Shanghai University\par}
+\end{center}
+\begin{abstract}
+Over the two-element field, every bilinear algorithm for multiplying a
+\(3\times3\) matrix by a \(3\times4\) matrix uses at least 28 products.
+Together with the known upper bound, this leaves the two possibilities
+28 and 29. A putative length-27 decomposition gives two binary codes.
+We force a word of weight four arising from a rank-one matrix and remove
+its support. The remaining 23 labels give two incompatible counts of the
+same sum of dimensions. One count uses fourteen pencils of rank-two
+matrices, the other the seven points of a Fano plane. The companion Lean
+4 development proves the bound using the archived cubic results of
+Tomar. Substitution gives the further lower bounds 32 and 36 for formats
+\(\langle3,4,4\rangle\) and \(\langle4,4,4\rangle\).
+\end{abstract}
+
+\section{The rank question}\label{sec:main}
+Write \(\M{a}{b}\) for the \(a\)-by-\(b\) matrices over \(\F\).
+Let \(\Rk(a,b,c)\) denote the least length of a bilinear formula for
+\(\M{a}{b}\times\M{b}{c}\to\M{a}{c}\). We count multiplications of pairs
+of linear forms. The input and output linear maps are unrestricted.
+
+\begin{theorem}\label{thm:main}
+Let \(a_i\) and \(b_i\) be linear forms on \(\M{3}{3}\) and
+\(\M{3}{4}\), respectively, and let \(D_i\in\M{3}{4}\). If
+\[
+             XY=\sum_{i=1}^{n} a_i(X)b_i(Y)D_i
+             \qquad\text{for every }X,Y,
+\]
+then \(n\ge28\).
+\end{theorem}
+
+Tomar proved the lower bound 27 and asked which of 27, 28 and 29 is the
+rank~\cite[Theorem 1.1 and Section 8]{tomar35}. Smirnov's length-29
+bound~\cite{smirnov} is also witnessed over \(\F\) in the formalization
+described in~\cite[Section 7]{tomar35}. Theorem~\ref{thm:main} leaves
+the existence of a length-28 formula as the remaining question.
+
+The proof exploits the fact that every position of a decomposition
+belongs to both rectangular codes. A relation between them rules out
+simultaneous two-dimensional pure shortenings on an eleven-position
+common zero set containing the four-word. This saves one dimension
+in a bound applied across all fourteen pencils.
+We give the counting argument in full. The longer restriction and
+coding lemmas are stated with their Lean sources and their proof
+structure in Sections~\ref{sec:inputs} and~\ref{sec:profile}.
+
+\begin{cor}\label{cor:subst}
+One has \(\Rk(3,4,4)\ge32\) and \(\Rk(4,4,4)\ge36\).
+\end{cor}
+\begin{proof}
+We recall the substitution step of~\cite[Lemma 3.3]{tomar35}.
+For format \(\langle a,b,c+1\rangle\), the right linear forms span the
+dual of the last column upon restricting to that column, since a
+nonzero column can be detected by left multiplication.
+Choose \(b\) of them that restrict to a basis. Given the first \(c\)
+columns, choose the last column linearly so these \(b\) forms vanish.
+Projecting the result to its first \(c\) columns gives
+\(\Rk(a,b,c+1)\ge\Rk(a,b,c)+b\). Cyclic symmetry follows by writing the
+tensor as \(\mathrm{tr}(XYZ)\). Thus
+\[
+ \Rk(3,4,4)\ge\Rk(3,4,3)+4=\Rk(3,3,4)+4,\qquad
+ \Rk(4,4,4)\ge\Rk(4,4,3)+4.
+\]
+Cyclically permuting the last format gives the second assertion.
+\end{proof}
+
+\section{Rectangular codes and substitution}\label{sec:codes}
+
+Suppose the formula in Theorem~\ref{thm:main} has length at most 27.
+Pad it with zero terms to length 27. Let \(\Omega=\{1,\ldots,27\}\).
+Use the entrywise pairing \(\pair{A}{X}=\mathrm{tr}(A\trans X)\), and
+write \(a_i(X)=\pair{A_i}{X}\). The maps \(B,C:\M{3}{4}\to\F^\Omega\)
+have coordinates \(B_i(Y)=b_i(Y)\) and \(C_i(Z)=\pair{D_i}{Z}\).
+They satisfy
+\begin{equation}\label{eq:identity}
+  \pair{XY}{Z}=\sum_{i\in\Omega}\pair{A_i}{X}B_i(Y)C_i(Z).
+\end{equation}
+Both maps are injective by taking \(X\) to be the identity. Transposing
+the \(A_i\) exchanges \(B\) and \(C\). A \emph{test} is a matrix fed to
+either map. For a map \(L\) and \(S\subseteq\Omega\), define
+\[
+ L[S]=\{Y:\supp L(Y)\subseteq S\},\qquad
+ A^\circ(S)=\bigcap_{i\in S}\ker a_i .
+\]
+We use the dimension of the test space \(L[S]\) for the dimension of
+the code shortened to \(S\). A position is \emph{silent} on a given
+space if its coordinate functional vanishes throughout that space.
+
+For \(0\ne u\in\F^3\) and \(0\ne v\in\F^4\), put
+\begin{align*}
+ R_u&=\{X:u\trans X=0\}, & P_u&=\{u w\trans:w\in\F^4\},\\
+ Q_v&=\{Y:Yv=0\},       & L_v&=\{t v\trans:t\in\F^3\}.
+\end{align*}
+A nonzero test in some \(P_u\) is called \emph{pure}. On \(R_u\) the
+product pairs to zero with \(P_u\), and on \(Q_v\) it pairs to zero
+with \(L_v\). Choosing bases identifies the restricted products with
+two-row multiplication and cubic multiplication, respectively.
+
+\begin{lemma}[Substitution]\label{lem:sub}
+Restrict one input so that all the terms indexed by \(S\) vanish.
+Suppose the resulting product pairs to zero with every test in a
+space \(T\) on the output side. There is a formula on the restricted
+inputs, retaining the original input factors on a subset of positions,
+of length at most
+\begin{equation}\label{eq:sub}
+  27-|S|-\dim T+\dim(C[S]\cap T).
+\end{equation}
+\end{lemma}
+\begin{proof}
+In the remaining positions the coefficient vectors \(C(Z)|_{S^c}\)
+with \(Z\in T\) give linear relations on the restricted input products.
+Their space has dimension \(\dim T-\dim(C[S]\cap T)\). Eliminate that
+many pivot products and absorb their contributions into the output
+coefficients of the other products. In particular, all discarded
+restricted products belong to the span of those retained.
+\end{proof}
+
+The contraction at \(Z\) in~\eqref{eq:identity} has matrix rank
+\(3\rank Z\), as is seen by using the three inner indices separately.
+Consequently \(\wt C(Z)\ge3\rank Z\), and similarly for \(B\).
+For \(Z=uv\trans\ne0\) write
+\[
+ I=\supp C(Z),\quad s=|I|,\quad U=A^\circ(I),\quad V=B[I^c].
+\]
+The left and right kernels of the contraction are \(R_u,Q_v\).
+Its factorization through the \(s\) active coordinates has factor
+ranks \(9-\dim U\) and \(12-\dim V\). Sylvester's rank inequality gives
+\begin{equation}\label{eq:pure}
+ U\subseteq R_u,\qquad V\subseteq Q_v,\qquad
+ 18\le s+\dim U+\dim V .
+\end{equation}
+
+\section{Restriction bounds}\label{sec:inputs}
+
+Here and below a restricted formula is required to compute the product
+on the indicated subspaces for all values of the other variables.
+A \emph{width plane} is \(Q_v\cap Q_w\) for independent \(v,w\).
+We say the right factors satisfy the \emph{line condition} if at most
+one is silent on \(Q_v\) for each nonzero \(v\).
+The following two lemmas use finite certificates. The complete
+certificate checks and the linear algebra that connects them to the
+statements are part of the companion proof. We describe the reductions
+to locate the computational inputs precisely.
+
+\begin{inputlem}[Cubic and two-column restrictions]\label{lem:cubic}
+The left input is free in \(\M{3}{3}\). In parts (1) and (2) the right
+input ranges over \(W\le\M{3}{3}\). In part (3) it ranges over a
+width plane in \(\M{3}{4}\), giving a two-column product.
+\begin{enumerate}
+\item For \(\dim W=9\) the length is at least 23. For \(\dim W\ge8\)
+it is at least 21.
+\item If \(\dim W\ge7\) and the length is at most 18, then \(W\)
+contains either a block \(\{Y:Yw=0\}\) or a block
+\(\{Y:t\trans Y=0\}\), with nonzero normal.
+\item On a width plane the length is at least 15. At length 15, every
+nonzero product of two linear forms in the span of the fifteen
+restricted input products is one of those products.
+\end{enumerate}
+\end{inputlem}
+
+\paragraph{Cubic input.}
+The archive accompanying Tomar's rank-23 result~\cite{tomar23,archive}
+supplies the cubic theorem and bounds on the number of labels outside
+specified subspaces. To apply such a bound to \(W\), extend the formula
+arbitrarily to the full space, then correct it using terms whose right
+labels belong to \(W^\perp\). Indeed, the discrepancy vanishes on \(W\),
+so expanding along a basis of \(W^\perp\) has precisely this property.
+The factor in question can be rotated into the first position.
+The local bridge proves the outside counts 21 for a line and 19 for a
+plane containing a label of rank at least two. If all matrices of a
+binary plane have rank at most one, its two independent generators
+share a left or right direction, since otherwise their sum has rank
+two. This gives the two blocks in the statement.
+
+\paragraph{Two columns.}
+Adding a third column with one prescribed zero costs six products.
+The dimension-eight bound therefore gives \(21-6=15\).
+For the equality case, append a full third column and rotate the
+tensor. The archived bounds, transported by explicit changes of basis,
+give multiplicity bounds for the \(3\)-by-\(2\) labels. In
+\modulefile{MaskData} the 245 \code{pairMask} sets each cover three
+nonzero labels and admit at most one term. The 504 \code{quadMask}
+sets each cover seven nonzero labels and admit at most three terms.
+The certificates check the transport and the resulting cover.
+In particular the 15 labels are distinct. A rank-18 flattening
+requires at least three rank-two labels. All fifteen labels lie in
+one set of size sixteen, determined
+by a rank-two \(3\)-by-\(2\) matrix \(L\). Its four rank-two members
+are sections \(b\) with \(L\trans b=\id\). The other twelve are
+\(d h\trans\) with \(h\trans L\trans d=1\). Two distinct sections
+determine \(L\) since their images together span \(\F^3\).
+
+Here is the role of the equality case. The 15 products are independent,
+by minimality. A decomposable linear combination can replace any product
+occurring in it, with an adjustment of output coefficients. At least
+two sections survive each exchange, fixing the same cover. If the sum
+involves several products, try each as the removed product. The new
+label must avoid every label that survives any of these choices, so
+it must fill the unique vacancy of the original cover. The common-kernel and
+repeated-label checks in \modulefile{ThinExchange} and
+\modulefile{ThinRepeat} rule out this exchange for a combination of
+two or more terms. The resulting statement is \code{archived_pair}.
+
+\begin{inputlem}[Marked row restriction]\label{lem:row}
+Assume the line condition on the right factors. If the left input
+ranges over a subspace of \(R_u\) of dimension at least five, then at
+least 19 products are necessary. On the whole of \(R_u\) at least 20
+are necessary.
+\end{inputlem}
+
+\paragraph{The two normal forms.}
+Identify \(R_u\) with \(\M{2}{3}\). A hyperplane normal has rank one
+or two, and changes of row and inner bases preserve the line condition.
+The full six-dimensional case follows by killing one left evaluation
+and deleting its term. We record the two hyperplane arguments in more
+detail, since the difference between 18 and 19 is used twice below.
+
+\paragraph{Rank-one normal.}
+Take the bottom right entry of the left input to be zero. With the
+first two columns denoted by \(X_0\) and the remaining free entry by
+\(z\), the product is \(X_0Y_0+(zw,0)\), where \(w\) is the last right
+row. Four independent evaluations on \(w\) are necessary. At \(z=0\)
+solve for \(w\) to cancel these four pivots. The resulting corner
+formula of length \(r\) computes \(2\)-by-\(2\) times \(2\)-by-\(4\).
+
+Write \(f\) for the number of invertible left labels of the corner.
+The flattening along the row and inner indices gives \(16\le r+f\).
+The nine transforms of the pencil with slices
+\(\id,N\), where \(N(Y)=E_{12}Y\) in one-based indices, each require
+12 terms. To see this, let \(D\) synthesize outputs from the terms,
+let \(\alpha_i,\beta_i\) be the two slice coefficients, and set
+\(F(x)_i=\alpha_i b_i(Nx)-\beta_i b_i(x)\).
+Then \(DF=0\). For \(S=\ker F\), the spaces \(NS\) and
+\(S\cap\ker N\) intersect trivially. In fact if \(y=Nx\) lies in the
+intersection with \(x\in S\), then for every \(i\) the coefficient
+\(\alpha_i b_i(y)\) vanishes by using \(F(x)=0\) when \(\beta_i=0\)
+and \(F(y)=0\) otherwise. Identity synthesis gives \(y=0\).
+Since \(N^2=0\), both spaces lie in \(\ker N\). Thus
+\(\dim S\le4\), and \(D\) has rank eight and nullity at least four.
+
+The nine pencils are \(\langle LR,LE_{12}R\rangle\) with \(L,R\)
+chosen independently from \(\{\id,E_{12}+E_{21},\id+E_{21}\}\).
+A rank-one label is active on eight
+pencils and an invertible label on six, so \(108+2f\le8r\).
+Together the inequalities force \(r\ge14\). At \(r=14\), \(f=2\)
+and every pencil is tight. The equality argument in
+\modulefile{MarkedCorner} compares complements under pivot exchanges.
+Equal activity on all nine pencils identifies the projected label.
+For labels supported in the second left row, the dual basis from the
+tight flattening makes the bottom output rows independent within
+each fixed label. A pivot with such a label would express an output
+\((w,0)\), \(w\ne0\), through the other outputs with the same label,
+contradicting independence. Hence these terms have zero coefficient
+on the third right row, and elimination preserves their right factors.
+The two invertible labels give a basis of four output rows in the width
+space. In this basis the finite check \code{width_cases} forces two of
+the four second-row terms to share a pure right width. This violates
+the line condition.
+
+\paragraph{Rank-two normal.}
+The proof in \modulefile{MarkedRankTwo} takes five coordinates
+\(x_0,\ldots,x_4\) on a representative hyperplane with rows
+\[
+       (x_0,x_3,x_2),\qquad (x_1,x_2+x_3+x_4,x_3).
+\]
+It suffices that all right-coordinate slices belong to the span of
+the left-output products. Suppose 18 products suffice, padding with
+zero outputs if needed. Write the nonzero left labels as the integers
+1 through 31, with the \(x_0\) coefficient in the low bit. Zero terms
+can be assigned an arbitrary nonzero label. For 94 triples of test
+vectors, the slice-span calculation needs at least 16 surviving terms.
+Consequently each triple bounds by two the sum of multiplicities of
+the three nonzero labels annihilating it.
+
+A certificate splits on the possible multiplicities and combines
+these inequalities. To illustrate its arithmetic, let \(w_i\) count
+occurrences of label \(i\) among a list of \(q\) inequalities, and
+\(l_i,h_i\) be current lower and upper bounds. A branch closes if
+\[
+      2q+\sum_{w_i=0} h_i
+            <18+\sum_{w_i>1}(w_i-1)l_i .
+\]
+The remaining profile has double labels \(8,12,20\) and three
+groups of single labels
+\[
+     (1,5,9,13),\qquad(2,10,22,30),\qquad(3,15,23,27).
+\]
+The triples \((1,2,z)\) for \(z=12,8,4\) each leave 16 independent
+products. Two equal outputs in one group would give coinciding
+products on one of these triples, since \(12+8=4\) in bitwise binary
+addition. Each group therefore has four distinct nonzero outputs
+and spans at least three dimensions. The first two evaluations of
+the first triple leave at most eight dimensions after accounting for
+its third slice. Their three groups have the forms
+\((c,0),(0,c),(c,c)\). The projected span contains
+\(((w,0),(0,w))\) for all width vectors \(w\). In this situation
+\code{groups_small} bounds the sum of the three group dimensions
+by eight, contradicting \(3+3+3=9\). This branch uses unrestricted
+right factors.
+
+\section{Forcing a word of weight four}\label{sec:profile}
+
+Apply Lemma~\ref{lem:sub} on \(Q_v\) with \(T=L_v\). If two right
+factors were silent there, we could take those two positions as
+\(S\). Since every nonzero word has weight at least three, the
+length would be at most \(27-2-3=22\), contrary to the cubic bound.
+Thus the line condition holds on both sides. In~\eqref{eq:pure},
+\(V=Q_v\) would make all \(s\ge3\) active right factors silent there.
+We have \(\dim V\le8\) and \(\dim U\le6\), so \(s\ge4\).
+Nonpure nonzero tests have weight at least six.
+
+\begin{lemma}\label{lem:light}
+For a pure test of weight \(s\le7\) the only possibilities for
+\((s,\dim U,\dim V)\) are \((4,6,8)\) and \((7,4,7)\).
+\end{lemma}
+\begin{proof}
+The space \(C[I]\) is generated by \(Z\). An independent test and its
+sum with \(Z\) would give two words partitioning \(I\), each of weight
+at least four. On \(U\) use \(T=P_u\) in Lemma~\ref{lem:sub}, and
+on \(V\) use \(T=L_v\). The two lengths are at most \(24-s\) and
+\(25-s\). The row bound gives \(s\le4\) for \(\dim U=6\), and
+\(s\le5\) for \(\dim U=5\). The cubic point bound gives \(s\le4\)
+for \(\dim V=8\). With~\eqref{eq:pure} these force the first triple
+whenever \(\dim U\ge5\) or \(\dim V=8\). In all other cases
+\(18\le s+4+7\), giving the second triple.
+\end{proof}
+
+\paragraph{Geometry of four positions.}
+In the first triple \(U=R_u\). The four square labels therefore have
+the form \(u t_i\trans\). They are nonzero and distinct. A zero label
+could be discarded, and equal labels could be combined at this test
+by an invertible change of the two rectangular factors. Explicitly,
+if \(a_i=a_j\), replace \(B_i\) by \(B_i+B_j\) and \(C_j\) by
+\(C_j+C_i\). Either operation would yield an identity with a nonzero
+test of weight below four, padding if necessary.
+
+No fifth square label vanishes on \(R_u\). Five such positions support
+at most one dimension of \(C\) by the binary weight sum bound, so
+substitution on \(R_u\) would leave at most \(27-5-4+1=19\)
+products. In particular \(Z\) is the unique four-word test in \(P_u\).
+Four-words from different \(P_u\)'s have disjoint supports because a
+nonzero rank-one label determines its left direction. Across opposite
+codes two four-word supports meet in at most one position. For left
+directions \(u,x\), a shared square label would have to equal
+\(u x\trans\), and the four labels are distinct.
+
+\paragraph{The two bounds on silence.}
+We give the argument also when four-words are present, as it will be
+used again with larger supports. For nonzero \(p\in\F^3\), set
+\[
+  \alpha_i=A_i\trans p,\qquad
+  F_t=\{i:\alpha_i\in\{0,t\}\},\qquad
+  \Pi_p=\{Z:p\trans Z=0\}.
+\]
+The bounds below apply in either orientation.
+
+\begin{lemma}\label{lem:silence}
+At most six coordinates of \(B\) are silent on any width plane.
+Moreover \(|F_0|\le9\).
+\end{lemma}
+\begin{proof}
+Seven positions support at most one dimension of \(C\). Indeed at most
+one four-word fits, and three nonzero words in a two-dimensional
+subcode would have total weight at least \(4+6+6>2\cdot7\).
+If seven right coordinates vanish on \(Q_v\cap Q_w\), apply
+substitution with the six-dimensional space \(T=L_v+L_w\).
+At most \(27-7-6+1=15\) terms survive. By
+Lemma~\ref{lem:cubic}(3), there are exactly fifteen and each discarded
+product restricts to zero or coincides with a surviving product.
+In the latter case the square factors agree, so we can add the
+surviving right factor to the discarded one and compensate in the
+surviving output. This operation preserves the full identity.
+
+All twelve discarded products now vanish on the plane. The remaining
+fifteen are independent there, so their output coefficients vanish
+when paired with \(T\). Apply a linear right inverse of
+\(Y\mapsto(Yv,Yw)\) to two arbitrary columns. The twelve discarded
+products would suffice to compute both output columns
+\((XYv,XYw)\), contradicting the lower bound of fifteen.
+
+Every six-word has rank-two test and saturates the contraction rank.
+Its six opposite factors consequently vanish on the kernel of that
+contraction, a width plane. Thus the support consists of all the
+coordinates silent on that plane. Two different width planes have
+at most one common silent coordinate. Their annihilators are the
+spaces of matrices with rows in the corresponding two-dimensional
+normal spaces. The intersection of those normal spaces has dimension
+at most one, so the line condition applies. For equal planes, the
+supports coincide and hence so do the binary words and their tests.
+Thus distinct six-words meet in at most one position.
+
+On ten positions there are at most two four-words and one six-word.
+Three dimensions would force total weight at least
+\(2\cdot4+6+4\cdot7=42\), exceeding \(4\cdot10\). We next relate this
+two-dimensional bound to \(|F_0|\). In fact
+\begin{equation}\label{eq:fibre}
+ |F_t|\le7+\dim B[F_t]+\dim(C[F_t]\cap\Pi_p).
+\end{equation}
+Choose pivot coordinates for \(B\) outside \(F_t\), numbering
+\(12-\dim B[F_t]\). A test \(Z\in\Pi_p\) vanishing under \(C\) on
+the remaining nonpivots outside \(F_t\) also vanishes on these pivots.
+Indeed, for each pivot \(i\) choose \(x\) perpendicular to \(t\)
+with \(\alpha_i\trans x=1\), and choose \(Y\) isolating that pivot.
+Equation~\eqref{eq:identity} with \(X=p x\trans\) gives \(C_i(Z)=0\).
+Counting the nonpivots needed for \(\Pi_p\), of dimension eight,
+gives~\eqref{eq:fibre}. Also \(B[F_0]=0\), by using every \(x\) and
+every \(Z\) in the same identity. If \(|F_0|\ge10\), shortening further
+to any ten of these positions loses at most \(|F_0|-10\) dimensions
+and still leaves at least three. This contradicts the weight bound.
+\end{proof}
+
+\paragraph{Excluding a short cubic restriction.}
+Apply Lemma~\ref{lem:sub} on \(V\subseteq Q_v\) with \(T=L_v\).
+The surviving terms retain their indices \(J\subseteq\Omega\) and
+square labels \(A_i\). Identifying \(Q_v\) with the cubic right input
+changes only the rectangular factors. Suppose \(|J|\le18\) and
+\(\dim V\ge7\). In the resulting space \(W\) of Lemma~\ref{lem:cubic}(2),
+a block \(t\trans Y=0\) forces \(A_i t=0\) at twelve or more original
+positions, by \modulefile{InnerRigid} and \modulefile{InnerSilent}.
+Take a basis of the right-output products on that block. An input in
+\(W\) outside the block gives three independent relations, leaving at
+most fifteen basis products. Rotating the two-inner product gives a
+two-column product, so the basis has size exactly fifteen. Rigidity
+makes each remaining product zero or a duplicate. At least twelve
+basis products stand alone and their square labels kill \(t\).
+
+These positions lie in \(F_0\) for \(p=t\) in the transposed
+identity, contradicting \(|F_0|\le9\). The other block would give a
+width plane in \(V\) on which all \(s\) coordinates indexed by \(I\)
+are silent. Lemma~\ref{lem:silence} excludes this for \(s\ge7\).
+Thus, if \(s\ge7\) and substitution on \(V\) leaves at most 18 terms,
+\begin{equation}\label{eq:six}
+                         \dim V\le6 .
+\end{equation}
+For the second triple of Lemma~\ref{lem:light} that length is at
+most \(25-7=18\), a contradiction. Every pure test has weight four
+or at least eight.
+
+\begin{inputlem}[Profile obstruction]\label{lem:profile}
+For an identity~\eqref{eq:identity}, suppose both rectangular maps
+have at most two silent coordinates on each \(Q_v\) and at most six
+on each width plane. They cannot both have weight at least eight on
+every pure test.
+\end{inputlem}
+
+\paragraph{Proof structure of the profile obstruction.}
+The formal proof is \code{exclude_profile} in \modulefile{PlaneProof}.
+We describe the dimensional estimates it uses. Assume both pure
+minimum weights are at least eight. The full minimum weights are at
+least six. A word of weight six or seven must have a rank-two test
+\(Z\), and the width bound puts its support in \(F_0\) for a
+\(p\ne0\) with \(Z\in\Pi_p\). This is \code{small_silent} in
+\modulefile{Light}. The proof uses that six active right evaluations
+are necessary. If seven are used and dependent, all seven would be
+silent on the same width plane.
+
+Here are the local estimates used to improve the bound on \(F_0\).
+The binary weight sum on a \(d\)-dimensional subcode of length \(m\)
+is at most \(m2^{d-1}\). In particular, distance six bounds the
+dimension on ten positions by two since \(7\cdot6>4\cdot10\).
+The proof of~\eqref{eq:fibre} therefore gives \(|F_0|\le9\).
+On a fixed \(\Pi_p\) at most one nonzero test can have weight below
+eight. Indeed two such supports lie in this same silent set. The words and their
+sum must then all weigh six, giving overlap three. The width bounds
+exclude such an overlap for distinct words. For the application
+with the line condition this also follows directly from the proof of
+Lemma~\ref{lem:silence}.
+
+The weight estimates with at most one light word
+(\code{capacity_soft}) and the fibre count (\code{soft_seven}) first
+sharpen \(|F_0|\) to at most seven. The pivot estimates of
+\modulefile{Silent}, \modulefile{Pivots} and \modulefile{Dominance}
+then give two restrictions. For
+\(t\ne0\), either \(|F_t|\le9\) or \(|F_t|\) is 15 or 16. A whole
+pure space requires at least 17 positions. For the latter assertion,
+a support of size at most 16 would admit four pivots whose projected
+labels include three equal ones, forcing at least fourteen silent
+positions in some direction. Since \(B[F_t]\subseteq P_t\) by
+testing all \(x\perp t\), the two large cases have \(\dim B[F_t]\le3\).
+The weight sum on \(\Pi_p\) gives dimension at most four on 15
+positions. Shortening at one coordinate gives dimension at most five
+on 16. In both cases~\eqref{eq:fibre} falls one short. It follows that
+\[
+          27+6|F_0|=\sum_{t\ne0}|F_t|\le7\cdot9.
+\]
+Thus a word of weight below eight fills exactly six silent positions.
+All seven fibres then have size nine. Each nonzero \(\alpha_i\) value
+occurs three times. Let \(J\) be the zeros of
+\((p\trans A_i p)_i\), a word of weight twelve. Applying Sylvester's
+inequality at \(X=p p\trans\), a contraction of rank four, yields
+\[
+                    20\le12+\dim B[J]+\dim C[J].
+\]
+Both shortened spaces lie in \(\Pi_p\). Their dimensions are at most
+four, and the side containing the six-word has dimension at most
+three. Indeed, in dimension four the other fourteen words have
+weight at least eight, and the weight sum is a multiple of eight
+between 118 and 120. Thus it is 120. Some word has weight above
+eight and at most ten. Shortening at any coordinate of the six-word
+leaves three dimensions of minimum weight eight on fourteen positions.
+All seven nonzero words there must weigh eight by the weight sum.
+The heavier word must therefore contain every position of the
+six-word. Their sum weighs at most four, a contradiction. This is
+\code{soft_strict} in \modulefile{SoftCapacity}.
+This eliminates all weights below eight on either side.
+
+Both codes now have minimum distance at least eight. For \(L=B,C\)
+and \(u\ne0\), the same pivot argument shows that the union of the
+supports of the words in \(L(P_u)\) has size at least 17
+(\code{fullLine_of_eight} in \modulefile{Distance}).
+Fix \(p\ne0\). For \(x\ne0\) put \(J_x=\{i:p\trans A_i x=0\}\).
+Using this support bound for \(B\), \code{short_of_eight} gives
+\(\dim C[S]\le3\) for \(S\subseteq J_x\) with \(|S|\le15\), and
+transposition gives the reverse orientation.
+The two estimates in \modulefile{RowProof} now give
+\(\dim C[J_x]\ge5\) whenever the response weight is below 18.
+Two distinct nonzero directions give intersection of dimension at
+most one. Two such five-spaces in \(\Pi_p\) would intersect in at
+least two dimensions. Hence at least six of the seven responses
+weigh at least 18. The remaining one weighs at least four by
+contraction rank. Their total is at least \(6\cdot18+4=112\), whereas
+each coordinate contributes at most four, giving \(4\cdot27=108\).
+
+\begin{prop}\label{prop:four}
+After possibly exchanging the rectangular codes and transposing the
+square labels, there is a pure \(Z_0=u v\trans\) with
+\(\wt C(Z_0)=4\).
+\end{prop}
+\begin{proof}
+The line condition and Lemma~\ref{lem:silence} give the two silence
+bounds in Lemma~\ref{lem:profile}. The pure-weight gap then forces
+a four-word in at least one code.
+\end{proof}
+
+\section{The 23 exterior labels}\label{sec:exterior}
+
+Fix \(Z_0\) as in Proposition~\ref{prop:four}. From now on
+\(I=\supp C(Z_0)\) is fixed, and \(E=\Omega\setminus I\).
+Choose a basis of \(u^\perp\) and put its vectors in the columns of
+a \(3\)-by-\(2\) matrix \(H\). Write the inputs of \(R_u\) as
+\(HX\) with \(X\in\M{2}{3}\). Put
+\[
+             a_i'=H\trans A_i,\qquad
+             k=\#\{i:\rank a_i'=2\}.
+\]
+These are the labels of the evaluations on \(R_u\). A change of basis
+acts by invertible row operations on every label.
+
+\begin{lemma}\label{lem:distinct}
+The zero labels are exactly those in \(I\). On \(E\) the 23 labels
+are distinct and \(k\ge8\).
+\end{lemma}
+\begin{proof}
+The zero assertion was proved in Section~\ref{sec:profile}. Suppose
+two exterior labels coincide. Intersect \(R_u\) with their common
+kernel. This leaves a five-space on which six positions vanish.
+Only one dimension of \(P_u\) can be supported on the six positions
+under \(C\), by uniqueness of the four-word and the weight gap.
+Substitution leaves at most \(27-6-4+1=18\) products, contrary to
+Lemma~\ref{lem:row}. For each nonzero \(q\in\F^2\), at most nine
+indices satisfy \(q\trans a_i'=0\), by Lemma~\ref{lem:silence} with
+\(p=Hq\). Four of those indices belong to \(I\). Every exterior label
+of rank one is counted for exactly one of the three \(q\)'s, so
+\(k\ge23-3\cdot5=8\).
+\end{proof}
+
+Let \(P=P_u/\langle Z_0\rangle\), a three-dimensional binary space.
+For a nonzero \(y\in P\) represented by \(W\in P_u\), put
+\[
+             T_y=\supp C(W)\setminus I.
+\]
+Changing the representative adds \(Z_0\) and toggles exactly \(I\).
+In particular \(T_y\) is well defined and \(T_{y+z}=T_y\mathbin\triangle
+T_z\), where \(T_0=\varnothing\).
+
+\begin{lemma}[Exterior distance]\label{lem:seven}
+For \(y\ne0\) both representatives have weight at least nine under
+\(C\), and \(|T_y|\ge7\). If \(|T_y|=7\), both words weigh nine,
+and the labels on \(T_y\) are precisely the seven nonzero points of
+a three-space. In particular their sum is zero.
+\end{lemma}
+\begin{proof}
+Write \(e=|T_y|\). The two weights sum to \(2e+4\), and both are
+at least eight. Hence \(e\ge6\). Consider a representative
+\(W=uw\trans\) of weight \(s\in\{8,9\}\), with support \(S\).
+For this test, \(U=A^\circ(S)\subseteq R_u\) and
+\(V=B[S^c]\subseteq Q_w\). At most two dimensions of \(C\) are
+supported on \(S\) by the ten-position estimate in
+Lemma~\ref{lem:silence}. Substitution with \(L_w\) gives length
+at most \(27-s-3+2\le18\). By
+\eqref{eq:six} and~\eqref{eq:pure},
+\[
+                     \dim V\le6,\qquad s+\dim U\ge12 .
+\]
+The \(e\) exterior labels are distinct nonzero elements of the
+annihilator of \(U\) in \(R_u^*\). Thus
+\(6\le e\le2^{6-\dim U}-1\), so \(\dim U\le3\) and \(s\ge9\).
+This excludes weight eight on either side, giving \(e\ge7\).
+When \(e=7\) both weights are nine and \(\dim U=3\).
+All seven nonzero forms of the annihilator occur. They sum to zero
+because each coordinate is one four times.
+\end{proof}
+
+\section{The count from rank-two pencils}\label{sec:pencils}
+
+There are \(7\cdot6=42\) rank-two matrices \(X\in\M{2}{3}\). Denote
+their set by \(\cT\). For each let
+\[
+ S_X=\{i:\pair{a_i'}{X}=0\},\quad h_X=27-|S_X|,\quad
+ j_X=\dim B[S_X],\quad c_X=\dim C[S_X].
+\]
+Every \(S_X\) contains \(I\), so \(c_X\ge1\). We will count
+\begin{equation}\label{eq:D}
+                     D=\sum_{X\in\cT}(c_X-1).
+\end{equation}
+The subtraction accounts for the same four-word present at all tests.
+
+\begin{lemma}\label{lem:scalar}
+Let \(x\) be the nonzero vector in \(\ker X\). Then
+\[
+ B[S_X]\subseteq P_x,\qquad C[S_X]\subseteq P_u,\qquad
+                         16\le h_X+j_X+c_X .
+\]
+\end{lemma}
+\begin{proof}
+The contraction at \(HX\) has rank eight, since \(HX\) has rank two
+on each of four columns. Its left and right kernels are \(P_x\) and
+\(P_u\) on the two rectangular matrix spaces. The active evaluations
+of \(B,C\) have ranks \(12-j_X,12-c_X\), respectively. Sylvester's
+inequality gives \(8\ge24-j_X-c_X-h_X\).
+\end{proof}
+
+For rows \(r,s\) of \(X\), let \(\tau(r,s)=(s,r+s)\).
+The triple \(X,\tau X,\tau^2 X\) consists of the nonzero elements
+of a two-dimensional subspace, which we call a pencil. These fourteen
+pencils partition \(\cT\). All three matrices in a pencil have the
+same kernel. Write
+\[
+ M=S_X\cap S_{\tau X},\qquad m=|M|,\qquad
+ j=\dim B[M],\qquad c=\dim C[M].
+\]
+In sums over a pencil we let \(X\) range over its three members.
+Since \(X+\tau X+\tau^2X=0\), each position outside \(M\) is active
+twice, and the three sets \(S_X\setminus M\) are disjoint. Hence
+\begin{equation}\label{eq:triple}
+ \sum h_X=54-2m,\qquad \sum j_X\le4+2j,\qquad \sum c_X\le4+2c.
+\end{equation}
+For example, the three \(B[S_X]\) lie in the same four-space \(P_x\).
+Modulo \(B[M]\) they form a direct sum, since their word supports
+outside \(M\) are disjoint. The same proof works for \(C\).
+Lemma~\ref{lem:scalar} now gives
+\begin{equation}\label{eq:joint}
+                 48\le62-2m+2j+2c,\qquad m\le7+j+c.
+\end{equation}
+
+\begin{lemma}[The eleven-position obstruction]\label{lem:eleven}
+For every pencil, \(j\le1\).
+\end{lemma}
+\begin{proof}
+A \(d\)-dimensional subcode in one pure space with no four-word
+satisfies \(8(2^d-1)\le m2^{d-1}\) by the weight sum.
+If it contains a four-word, the exterior distance bound applies
+to that word in its own orientation. Deleting its four positions gives
+\[
+                7(2^d-2)\le(m-4)2^{d-1}.
+\]
+The resulting minimum lengths are
+\[
+\begin{array}{lccc}
+\toprule
+    & d=2&d=3&d=4\\
+\midrule
+ \text{Minimum weight at least eight} &12&14&15\\
+ \text{Containing a four-word}        &11&15&17\\
+\bottomrule
+\end{array}
+\]
+Here \(c\) uses the second row, since \(I\subseteq M\). Both
+dimensions are at most four. If \(j\ge2\), then \(m\le15\), so
+\(c\le3\), hence \(m\le14\) and \(c\le2\). Now \(m\le13\),
+forcing \(j=2\). Therefore \(m\le11\), and the only possibility is
+\(m=11,\ j=c=2\), with a four-word on each side.
+
+Let \(I'\subset M\) support the four-word of \(B\).
+We know \(|I\cap I'|\le1\).
+An independent \(C\)-test \(W\in C[M]\) fills all seven positions
+of \(T=M\setminus I\) outside \(I\) by Lemma~\ref{lem:seven}.
+Thus \(\sum_{i\in T}a_i'=0\). An independent \(B\)-test \(Y\in B[M]\)
+likewise fills \(M\setminus I'\) and hits exactly two positions of
+\(I'\). It follows that \(T\setminus\supp B(Y)\) has size one or two.
+
+Since \(W\in P_u\), the product \(HXY\) pairs to zero with \(W\).
+Terms on \(I\) vanish because their labels are zero, and outside \(I\)
+both binary coefficients are one precisely on \(T\cap\supp B(Y)\).
+Applying~\eqref{eq:identity} for all \(X\in\M{2}{3}\) gives
+\[
+              \sum_{i\in T\cap\supp B(Y)}a_i'=0.
+\]
+Subtract this from the sum on \(T\). The one or two missing labels
+would sum to zero, contrary to Lemma~\ref{lem:distinct}.
+\end{proof}
+
+\begin{prop}\label{prop:lower}
+The pencil count gives \(4k\le D+6\).
+\end{prop}
+\begin{proof}
+Using just the \(B\)-bound in~\eqref{eq:triple} and \(j\le1\) gives
+\[
+ 48\le54-2m+6+\sum c_X,\qquad \sum(c_X-1)\ge2m-15.
+\]
+We count the pencils on which a given label vanishes identically.
+The zero label contributes 14. For a rank-one label the rows \(r,s\)
+of a test must both lie in a fixed two-dimensional plane. There are
+six ordered independent pairs, hence two pencils. For a rank-two
+label the equations on \(X,\tau X\) are independent, leaving sixteen
+solutions including zero. Of the nonzero solutions, three have rank
+one. Indeed for each of the three left directions of a rank-one test,
+its right vector must annihilate the two independent rows of the
+label. This leaves a unique nonzero right vector. The remaining
+twelve solutions give four pencils. Consequently
+\[
+    \sum_{\text{pencils}}m=4\cdot14+2(23-k)+4k=102+2k.
+\]
+Summing the lower bound gives \(D\ge2(102+2k)-14\cdot15=4k-6\).
+\end{proof}
+
+\section{The count from the Fano plane}\label{sec:fano}
+
+The nonzero vectors of \(P\) are the seven points of the Fano plane.
+For \(X\in\cT\) and \(0\ne y\in P\) define
+\[
+    U_X=C[S_X]/\langle Z_0\rangle\ \le P,\qquad
+    m_y=\#\{X\in\cT:y\in U_X\}.
+\]
+These are well defined by Lemma~\ref{lem:scalar}. We have
+\begin{equation}\label{eq:incidence}
+  D=\sum_{X\in\cT}\dim U_X,\qquad
+  y\in U_X\ \Longleftrightarrow\ T_y\subseteq S_X.
+\end{equation}
+Each \(m_y\) counts the rank-two matrices orthogonal to the span
+\(V_y=\Span\{a_i':i\in T_y\}\) in the six-dimensional space
+\(\M{2}{3}\). Because \(T_y\) has at least seven distinct nonzero
+labels, \(\dim V_y\ge3\). Thus
+\[
+                     m_y\le2^{6-\dim V_y}-1\le7 .
+\]
+Call a point frequent if \(m_y\ge4\). For such a point \(\dim V_y=3\),
+and its support carries all seven nonzero labels of \(V_y\).
+
+\begin{lemma}\label{lem:sum}
+If \(y,z\) are distinct frequent points, then \(m_{y+z}\le3\) and,
+for each \(X\in\cT\),
+\[
+                   y+z\in U_X\ \Longrightarrow\ y,z\in U_X.
+\]
+If \(m_y=m_z=7\), then \(k\ge9\).
+\end{lemma}
+\begin{proof}
+The symmetric difference of \(T_y\) and \(T_z\) has even size at least
+seven, hence at least eight. Their intersection has size at most
+three. Each of \(T_y\setminus T_z\) and \(T_z\setminus T_y\)
+therefore has at least four labels. Four distinct nonzero vectors
+of a binary three-space span it. Any test orthogonal to all labels
+in the symmetric difference is consequently orthogonal to both
+spaces. This proves the implication. Eight distinct nonzero labels
+span at least four dimensions, proving \(m_{y+z}\le3\).
+
+If \(m_y=7\), every nonzero matrix of \(V_y^\perp\) has rank two.
+For each nonzero \(q\in\F^2\) the map \(X\mapsto q\trans X\)
+is therefore injective on \(V_y^\perp\), and hence onto \(\F^3\)
+as a row space. A label \(q r\trans\) of rank one in \(V_y\) would
+contradict this surjectivity. Thus all seven labels have rank two.
+Two such supports contribute at least \(7+7-3=11\) rank-two labels,
+which in particular gives the stated bound.
+\end{proof}
+
+\begin{prop}\label{prop:upper}
+The incidence count gives \(D+6<4k\).
+\end{prop}
+\begin{proof}
+Let \(H_0\) be the set of frequent points. Delete all sums of two
+distinct members of \(H_0\) from the seven points to obtain \(G\).
+By Lemma~\ref{lem:sum} each deleted point in \(U_X\) is infrequent
+and is a sum of two frequent points in \(U_X\). Both summands remain
+in \(G\). Thus \(G\cap U_X\) spans \(U_X\). Counting generators gives
+\[
+                     D\le\sum_{y\in G}m_y .
+\]
+With at most one frequent point the sum is at most \(7+6\cdot3=25\).
+With two, their sum is deleted and the bound is \(2\cdot7+4\cdot3=26\).
+With three or more, three distinct pairwise sums are deleted and
+at most four points remain, so \(D\le28\). For \(k\ge9\) this gives
+\(D+6\le34<4k\).
+
+It remains to use the equality case when \(k=8\). At most one point
+can have seven incidences. For two frequent points the estimate becomes
+\(7+6+4\cdot3=25\), and for at least three it becomes \(7+3\cdot6=25\).
+Thus \(D+6\le31<32\), as required.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Any formula of length at most 27 gives the four-word of
+Proposition~\ref{prop:four}. Its shortened spaces have a single
+dimension sum \(D\) as in~\eqref{eq:D}. Propositions~\ref{prop:lower}
+and~\ref{prop:upper} give \(4k\le D+6<4k\), a contradiction.
+\end{proof}
+
+\section{Formal proof and verification}\label{sec:audit}
+
+The theorem \code{Lower28.bilinear_rank_ge_28} is stated for arbitrary
+linear forms on ordinary matrices over \(\mathrm{ZMod}\,2\).
+The development uses Lean 4.30.0 and Mathlib v4.30.0.
+The proof recovers the coordinate formulation by expanding each form on
+matrix units. The proof of \code{Lower28.rank_ge_28} pads shorter
+decompositions and invokes \code{Pencil.exclude_four} after the
+four-word reduction. The specialization \code{Lower28.exclude27}
+negates the existence of a 27-term formula.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Step & Entry points in the source tree\\
+\midrule
+Cubic transfers & \modulefile{CubeBounds}, \modulefile{CapCounts}\\
+Two-column rigidity & \modulefile{TwoColumns}, \modulefile{ThinExchange}\\
+Marked row restrictions & \modulefile{MarkedCorner}, \modulefile{MarkedRankTwo}\\
+Forcing a four-word & \modulefile{PlaneProof}, \modulefile{MarkedFull}\\
+Silence and exterior distance & \modulefile{FourTen}, \modulefile{PencilExterior}\\
+Pencil inequality & \modulefile{PencilEleven}, \modulefile{PencilLower}\\
+Fano inequality & \modulefile{PencilGeometry}, \modulefile{PencilFano}, \modulefile{PencilUpper}\\
+Main theorem and checks & \modulefile{Exclude27}, \modulefile{Audit}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The formalization uses a linear complement to \(\langle Z_0\rangle\)
+inside \(P_u\) to represent the quotient. It sums the pencil inequality
+over all 42 tests, counting each pencil three times. The local finite
+checks use kernel reduction. The two applications of substitution in
+Corollary~\ref{cor:subst} are given here as mathematical consequences
+of the formalized bound.
+
+\paragraph{Scope of the check.}
+The verification script checks the manifests and hashes of 6,416
+public Lean objects and 406 intermediate representation files from
+Tomar's archive~\cite{archive}, which incorporates the earlier work
+of Rudich and Rousseau~\cite{rudich}. It then compiles the 90 local
+modules in a fresh directory. The audit checks that the axiom set of
+each designated declaration, including the three conclusions above,
+is exactly \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+The imported cubic theorems and class bounds enter through their
+archived public Lean exports. Replaying the private proof bodies of
+those dependencies is a separate upstream verification task. The
+repository supplies the pinned inputs and verification instructions
+at \url{https://github.com/Lotus-in-Igne/rank334-f2}.
+
+\paragraph{Research and AI use.}
+Wusiyuan Sun initiated and directed the research. AI agents working
+through Codex developed the mathematical arguments, implemented the
+Lean proofs and computational checks, and drafted the manuscript.
+The verification described above applies to the formal declarations
+in the accompanying source files.
+
+\begin{thebibliography}{9}
+\small\raggedright
+\bibitem{rudich}
+I. Rudich and L.-M. Rousseau.
+\emph{Lower Bound of 22 for \(3\times3\) Matrix Multiplication over
+the Integers (Lean Proof)}. Zenodo, 2026.
+\doi{10.5281/zenodo.23047901}.
+
+\bibitem{smirnov}
+A. V. Smirnov.
+The bilinear complexity and practical algorithms for matrix
+multiplication. \emph{Computational Mathematics and Mathematical
+Physics} \textbf{53} (2013), 1781--1795.
+\doi{10.1134/S0965542513120129}.
+
+\bibitem{tomar23}
+T. S. Tomar.
+\emph{The rank of \(3\times3\) matrix multiplication over
+\(\F\) is 23}. 2026.
+\href{https://arxiv.org/abs/2610.11823}{arXiv 2610.11823}.
+\doi{10.5281/zenodo.23304897}.
+
+\bibitem{archive}
+T. S. Tomar.
+\emph{Kernel-only Lean proof that the rank of \(3\times3\) matrix
+multiplication over \(\F\) is 23}. Version 1.0, Zenodo, 2026.
+\doi{10.5281/zenodo.23304899}.
+
+\bibitem{tomar35}
+T. S. Tomar.
+\emph{The rank of \(4\times4\) matrix multiplication over
+\(\F\) is at least 35}. 2026.
+\href{https://hexagonmath.org/pdf/2611.00372v2}{Hexagon 2611.00372v2}.
+\doi{10.5281/zenodo.24645831}.
+\end{thebibliography}
+\end{document}
