@@ -1,0 +1,152 @@
+Verification transcript for the 3 December 2026 source tree
+Git tree for lean/  6c0b17f0423216365f46bf6f43fb9f121f4979f5
+Clean local clone, using the pinned public cubic exports and a prepared Mathlib cache.
+Machine-specific paths omitted. The final theorem statements and axiom output follow the build order.
+
+Lean (version 4.30.0, arm64-apple-darwin24.6.0, commit d024af099ca4bf2c86f649261ebf59565dc8c622, Release)
+Manifest SHA-256 3d98a817eed735723a5537733006883930aa990fd3b5788c617def7e76ea6c1c  MANIFEST_r22k_oleans_ours.tsv
+Manifest SHA-256 29c10e49d8038f125881a25de5bdca23f83f9afd9748c12e2e1acccd5553b4fb  MANIFEST_r22k_oleans_port_ir.tsv
+Verified 6822 object and IR files
+R22K.Final SHA-256 ba18d0f810578fb27a421826e3f5464825f41954b44778e3b99e5a61e40c7e8d  R22K/Final.olean
+Compiling Lower28/Basic.lean → lib/Lower28/Basic.olean
+Compiling Lower28/Model.lean → lib/Lower28/Model.olean
+Compiling Lower28/Weak.lean → lib/Lower28/Weak.olean
+Compiling Lower28/Opposite.lean → lib/Lower28/Opposite.olean
+Compiling Lower28/Scalar.lean → lib/Lower28/Scalar.olean
+Compiling Lower28/Light.lean → lib/Lower28/Light.olean
+Compiling Lower28/Minors.lean → lib/Lower28/Minors.olean
+Compiling Lower28/CubeFull.lean → lib/Lower28/CubeFull.olean
+Compiling Lower28/Geo.lean → lib/Lower28/Geo.olean
+Compiling Lower28/CubeCounts.lean → lib/Lower28/CubeCounts.olean
+Compiling Lower28/SmallRank.lean → lib/Lower28/SmallRank.olean
+Compiling Lower28/Count.lean → lib/Lower28/Count.olean
+Compiling Lower28/Reduced.lean → lib/Lower28/Reduced.olean
+Compiling Lower28/Annihilator.lean → lib/Lower28/Annihilator.olean
+Compiling Lower28/Capacity.lean → lib/Lower28/Capacity.olean
+Compiling Lower28/Fibre.lean → lib/Lower28/Fibre.olean
+Compiling Lower28/Direct.lean → lib/Lower28/Direct.olean
+Compiling Lower28/LocalCapacity.lean → lib/Lower28/LocalCapacity.olean
+Compiling Lower28/Dominance.lean → lib/Lower28/Dominance.olean
+Compiling Lower28/Simplex.lean → lib/Lower28/Simplex.olean
+Compiling Lower28/Pivots.lean → lib/Lower28/Pivots.olean
+Compiling Lower28/RowProof.lean → lib/Lower28/RowProof.olean
+Compiling Lower28/Silent.lean → lib/Lower28/Silent.olean
+Compiling Lower28/Distance.lean → lib/Lower28/Distance.olean
+Compiling Lower28/Few.lean → lib/Lower28/Few.olean
+Compiling Lower28/SoftCapacity.lean → lib/Lower28/SoftCapacity.olean
+Compiling Lower28/PlaneProof.lean → lib/Lower28/PlaneProof.olean
+Compiling Lower28/Subrank.lean → lib/Lower28/Subrank.olean
+Compiling Lower28/Substitute.lean → lib/Lower28/Substitute.olean
+Compiling Lower28/Sparse.lean → lib/Lower28/Sparse.olean
+Compiling Lower28/RankOne.lean → lib/Lower28/RankOne.olean
+Compiling Lower28/Pair.lean → lib/Lower28/Pair.olean
+Compiling Lower28/Padding.lean → lib/Lower28/Padding.olean
+Compiling Lower28/CubeCuts.lean → lib/Lower28/CubeCuts.olean
+Compiling Lower28/InnerRigid.lean → lib/Lower28/InnerRigid.olean
+Compiling Lower28/InnerSilent.lean → lib/Lower28/InnerSilent.olean
+Compiling Lower28.lean → lib/Lower28.olean
+Compiling Lower28/GlobalLight.lean → lib/Lower28/GlobalLight.olean
+Compiling cubic/Point21.lean → lib/Point21.olean
+Compiling cubic/HighAnchor.lean → lib/HighAnchor.olean
+Compiling cubic/PlaneWitness.lean → lib/PlaneWitness.olean
+Compiling cubic/PlaneCount.lean → lib/PlaneCount.olean
+Compiling cubic/CubeBounds.lean → lib/CubeBounds.olean
+Compiling Lower28/MaskData.lean → lib/Lower28/MaskData.olean
+Compiling Lower28/PairLower.lean → lib/Lower28/PairLower.olean
+Compiling Lower28/Thin.lean → lib/Lower28/Thin.olean
+Compiling Lower28/ThinMasks.lean → lib/Lower28/ThinMasks.olean
+Compiling Lower28/ThinCount.lean → lib/Lower28/ThinCount.olean
+Compiling cubic/ThinWitness.lean → lib/ThinWitness.olean
+Compiling cubic/CapCounts.lean → lib/CapCounts.olean
+Compiling Lower28/ThinEncoding.lean → lib/Lower28/ThinEncoding.olean
+Compiling Lower28/ThinCover.lean → lib/Lower28/ThinCover.olean
+Compiling Lower28/MaskTree.lean → lib/Lower28/MaskTree.olean
+Compiling Lower28/MaskLogic.lean → lib/Lower28/MaskLogic.olean
+Compiling Lower28/ThinLift.lean → lib/Lower28/ThinLift.olean
+Compiling Lower28/ThinSplit.lean → lib/Lower28/ThinSplit.olean
+Compiling Lower28/ThinPlane.lean → lib/Lower28/ThinPlane.olean
+Compiling Lower28/ThinRepeat.lean → lib/Lower28/ThinRepeat.olean
+Compiling Lower28/ThinExchange.lean → lib/Lower28/ThinExchange.olean
+Compiling Lower28/TwoColumns.lean → lib/Lower28/TwoColumns.olean
+Compiling Lower28/RowChart.lean → lib/Lower28/RowChart.olean
+Compiling Lower28/RowOrbits.lean → lib/Lower28/RowOrbits.olean
+Compiling Lower28/MarkedCorner.lean → lib/Lower28/MarkedCorner.olean
+Compiling Lower28/MarkedRankTwo.lean → lib/Lower28/MarkedRankTwo.olean
+Compiling Lower28/RowSecond.lean → lib/Lower28/RowSecond.olean
+Compiling Lower28/MarkedFull.lean → lib/Lower28/MarkedFull.olean
+Compiling Lower28/RowPointProof.lean → lib/Lower28/RowPointProof.olean
+Compiling Lower28/FourCase.lean → lib/Lower28/FourCase.olean
+Compiling Lower28/Pencil.lean → lib/Lower28/Pencil.olean
+Compiling Lower28/PencilExterior.lean → lib/Lower28/PencilExterior.olean
+Compiling Lower28/PencilScalar.lean → lib/Lower28/PencilScalar.olean
+Compiling Lower28/PencilTriple.lean → lib/Lower28/PencilTriple.olean
+Compiling Lower28/PencilCount.lean → lib/Lower28/PencilCount.olean
+Compiling Lower28/PencilCapacity.lean → lib/Lower28/PencilCapacity.olean
+Compiling Lower28/PencilEleven.lean → lib/Lower28/PencilEleven.olean
+Compiling Lower28/PencilGeometry.lean → lib/Lower28/PencilGeometry.olean
+Compiling Lower28/PencilFano.lean → lib/Lower28/PencilFano.olean
+Compiling Lower28/PencilUpper.lean → lib/Lower28/PencilUpper.olean
+Compiling Lower28/FourTen.lean → lib/Lower28/FourTen.olean
+Compiling Lower28/PencilFacts.lean → lib/Lower28/PencilFacts.olean
+Compiling Lower28/PencilLower.lean → lib/Lower28/PencilLower.olean
+Compiling cubic/Exclude27.lean → lib/Exclude27.olean
+Compiling Lower28/SixSpaceData.lean → lib/Lower28/SixSpaceData.olean
+Compiling Lower28/SixTests.lean → lib/Lower28/SixTests.olean
+Compiling Lower28/SixSpaces.lean → lib/Lower28/SixSpaces.olean
+Compiling Lower28/SixOrbits.lean → lib/Lower28/SixOrbits.olean
+Compiling Lower28/RowSplit.lean → lib/Lower28/RowSplit.olean
+Compiling Lower28/FourSlices.lean → lib/Lower28/FourSlices.olean
+Compiling Lower28/RankTwoEnd.lean → lib/Lower28/RankTwoEnd.olean
+Compiling cubic/Audit.lean → lib/Audit.olean
+archived_cube : Cube23
+archived_point : CubePoint
+archived_planes : CubePlanes
+archived_caps : ThinCaps
+archived_pair : PairBounds
+row_point_proved : RowPoint
+marked_point_proved : MarkedRowPoint
+exclude27_of_full : RowFull → ¬HasAlgorithm 27
+nonempty_four_of_algorithm : HasAlgorithm 27 → Nonempty FourCase
+Lower28.forced_four {A : Labels} {B C : Code} (ht : Identities A B C) :
+  (∃ u v, wt (B ((lineMap u) v)) = 4) ∨ ∃ u v, wt (C ((lineMap u) v)) = 4
+Lower28.FourCase.labels (F : FourCase) (hp : CubePoint) :
+  (∀ i ∉ F.active, F.label i ≠ 0) ∧ Set.InjOn F.label ↑F.exterior
+Lower28.FourCase.simultaneous_minors (F : FourCase) (hp : CubePoint) :
+  have V := onSlots F.B F.exterior;
+  V ≤ colCut F.v ∧
+    dim V = 8 ∧
+      (∃ J D, Minor F.A F.B D J (rowCut F.u) ⊤ ∧ Finset.card J = 20) ∧ ∃ J D, Minor F.A F.B D J ⊤ V ∧ Finset.card J = 21
+Lower28.Pencil.lower_bound (H : Pencil.Facts) (F : FourCase) (e : RowChart F.u) :
+  have a := e.labels F.A;
+  4 * Pencil.countHigh a ≤ ∑ X ∈ Pencil.tests, Pencil.excess F.C a X + 6
+Lower28.Pencil.upper_bound (F : FourCase) (a : RowLabels) (hs : Pencil.ExteriorSeven)
+  (ha : Pencil.Distinct a F.exterior) (hz : ∀ i ∈ F.active, a i = 0) (hb : 8 ≤ Pencil.countHigh a)
+  (hp : ∀ X ∈ Pencil.tests, onSlots F.C (Pencil.silent a X) ≤ Lower28.pure F.u) :
+  ∑ X ∈ Pencil.tests, Pencil.excess F.C a X + 6 < 4 * Pencil.countHigh a
+Lower28.Pencil.exclude_four (H : Pencil.Facts) (F : FourCase) : False
+def Lower28.HasAlgorithm : ℕ → Prop :=
+fun n =>
+  ∃ a b c,
+    ∀ (X : Square) (Y : Rect) (j : Fin 3) (k : Fin 4),
+      ∑ i, squarePair (a i) X * rectPair (b i) Y * c i j k = ∑ t, X j t * Y t k
+fun {n} => Lower28.rank_ge_28 : ∀ {n : ℕ}, Lower28.HasAlgorithm n → 28 ≤ n
+exclude27 : ¬HasAlgorithm 27
+Lower28.bilinear_rank_ge_28 {n : ℕ} (a : Fin n → Matrix (Fin 3) (Fin 3) K →ₗ[K] K)
+  (b : Fin n → Matrix (Fin 3) (Fin 4) K →ₗ[K] K) (c : Fin n → Matrix (Fin 3) (Fin 4) K)
+  (h : ∀ (X : Matrix (Fin 3) (Fin 3) K) (Y : Matrix (Fin 3) (Fin 4) K), ∑ i, ((a i) X * (b i) Y) • c i = X * Y) : 28 ≤ n
+'R22K.Final.rank_ge_23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lower28.archived_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lower28.archived_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lower28.archived_planes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Audit.0.archived_caps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lower28.archived_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lower28.exclude27_of_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lower28.marked_point_proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lower28.forced_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lower28.Pencil.exclude_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lower28.rank_ge_28' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lower28.exclude27' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lower28.bilinear_rank_ge_28' depends on axioms: [propext, Classical.choice, Quot.sound]
+All axiom checks passed.
+Success. Compiled 90 local Lean modules.
+Checked Lower28.exclude27, Lower28.rank_ge_28 and Lower28.bilinear_rank_ge_28.
